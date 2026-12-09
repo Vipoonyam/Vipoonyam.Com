@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#063b2c">
+<link rel="apple-touch-icon" href="logo.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vipoonyam.com — Quality Home, Kitchen & Everyday Essentials</title>
@@ -57,7 +60,29 @@
     /* Header */
     header {
       background: #fff;
-      border-bottom: 1px solid var(--border);
+      border-bottom:<!-- Vipoonyam Custom Install App Button -->
+<button id="vipoonyam-install-btn" style="
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: linear-gradient(135deg, #063b2c 0%, #0b5c45 100%);
+  color: #f3d078;
+  border: 2px solid #d4af37;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+">
+  📲 Install Vipoonyam App
+</button> 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -1058,4 +1083,35 @@
     initStore();
   </script>
 </body>
+ <script>
+  // 1. Service Worker Register Karein
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  // 2. Install App Button Logic
+  let deferredPrompt;
+  const installBtn = document.getElementById('vipoonyam-install-btn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'flex';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBtn.style.display = 'none';
+    deferredPrompt = null;
+  });
+</script>
 </html>
